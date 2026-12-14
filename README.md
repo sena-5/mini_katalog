@@ -50,7 +50,7 @@ mini_katalog/
 
 1. Depoyu klonlayın:
    ```bash
-   git clone <REPO_URL>
+   git clone https://github.com/sena-5/mini_katalog.git
    cd mini_katalog
    ```
 2. Platform klasörlerini (`android/`, `ios/`, `web/`) yerel Flutter sürümünüze göre oluşturun (ilk çalıştırmada gereklidir):
