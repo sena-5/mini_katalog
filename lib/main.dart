@@ -1,87 +1,32 @@
+// Yönerge material.dart kullanımını istiyor (ekstra paket yok).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
-import 'data/cart_manager.dart';
-import 'data/product_repository.dart';
-import 'models/product.dart';
-import 'screens/cart_screen.dart';
-import 'screens/discover_screen.dart';
-import 'screens/product_detail_screen.dart';
+
+import 'data/cart_controller.dart';
+import 'routes.dart';
+import 'theme/app_theme.dart';
 
 void main() {
-  runApp(const MiniKatalogApp());
+  runApp(MiniKatalogApp(cart: CartController()));
 }
 
-class MiniKatalogApp extends StatefulWidget {
-  const MiniKatalogApp({super.key});
+class MiniKatalogApp extends StatelessWidget {
+  const MiniKatalogApp({super.key, required this.cart});
 
-  @override
-  State<MiniKatalogApp> createState() => _MiniKatalogAppState();
-}
-
-class _MiniKatalogAppState extends State<MiniKatalogApp> {
-  final ProductRepository _repository = ProductRepository();
-  final CartManager _cartManager = CartManager();
-
-  @override
-  void dispose() {
-    _cartManager.dispose();
-    super.dispose();
-  }
+  final CartController cart;
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Mini Katalog',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF2563EB),
-          brightness: Brightness.light,
-        ),
-        scaffoldBackgroundColor: Colors.white,
+    // CartScope sayesinde sepet bilgisi tüm sayfalarda erişilebilir olur.
+    return CartScope(
+      controller: cart,
+      child: MaterialApp(
+        title: 'Mini Katalog',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light,
+        initialRoute: AppRoutes.home,
+        onGenerateRoute: AppRoutes.onGenerateRoute,
       ),
-      initialRoute: DiscoverScreen.routeName,
-      onGenerateRoute: (RouteSettings settings) {
-        switch (settings.name) {
-          case DiscoverScreen.routeName:
-            return MaterialPageRoute<void>(
-              settings: settings,
-              builder: (_) => DiscoverScreen(
-                repository: _repository,
-                cartManager: _cartManager,
-              ),
-            );
-          case ProductDetailScreen.routeName:
-            final args = settings.arguments;
-            if (args is Product) {
-              return MaterialPageRoute<void>(
-                settings: settings,
-                builder: (_) => ProductDetailScreen(
-                  product: args,
-                  cartManager: _cartManager,
-                ),
-              );
-            }
-            return MaterialPageRoute<void>(
-              builder: (_) => DiscoverScreen(
-                repository: _repository,
-                cartManager: _cartManager,
-              ),
-            );
-          case CartScreen.routeName:
-            return MaterialPageRoute<void>(
-              settings: settings,
-              builder: (_) => CartScreen(cartManager: _cartManager),
-            );
-          default:
-            return MaterialPageRoute<void>(
-              builder: (_) => DiscoverScreen(
-                repository: _repository,
-                cartManager: _cartManager,
-              ),
-            );
-        }
-      },
     );
   }
 }

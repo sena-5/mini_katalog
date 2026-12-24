@@ -1,81 +1,98 @@
 # Mini Katalog Uygulaması
 
-Flutter Günlük Eğitim – Proje Yönergesi kapsamında geliştirilen, yalnızca Flutter'ın yerleşik `material.dart` kütüphanesi kullanılarak hazırlanmış temel seviye mobil ürün kataloğu uygulamasıdır.
+Flutter ile geliştirilmiş, eğitim amaçlı basit bir ürün kataloğu uygulaması. Ana sayfada banner ve öne çıkan ürünler, ürün listesinde GridView ile kartlar, arama ve kategori filtresi, ürün detay sayfası ve sepet simülasyonu bulunur. Yönerge gereği yalnızca `material.dart` kullanılmış, ekstra paket eklenmemiştir.
+
+## Kullanılan Flutter sürümü
+
+- Flutter **3.50.4** (stable kanal)
+- Dart **3.14.4**
 
 ## Özellikler
 
-- **Keşfet (Discover) Ekranı:** Banner görseli, anlık ürün arama çubuğu, kategori filtreleme (`All`, `iPhone`, `Mac`, `iPad`, `Watch`, `Vision`, `Audio`) ve `GridView.builder` ile 2 sütunlu ürün kartları.
-- **Ürün Detay Ekranı:** Named Routes ve **Route Arguments** ile seçili ürün verisinin taşınması; büyük ürün görseli (`Hero` geçişi), açıklama, dinamik teknik özellik kartları (`Specifications`) ve sepete ekleme.
-- **Sepet (Cart) Ekranı:** Dolu ve boş sepet durumları, `ListView.separated` ile sepet ürün listesi, adet güncelleme/çıkarma, toplam tutar hesaplama ve simüle edilmiş sipariş onayı (`Checkout`).
-- **Veri Modeli ve Asset Yönetimi:** `fromJson` / `toJson` destekli `Product` model sınıfı, yerel JSON (`assets/data/products.json`) okuma ve `Image.asset` ile yerel görsel yönetimi.
-- **Ekstra Paket Yok:** Yalnızca `package:flutter/material.dart` ve Dart çekirdek kütüphaneleri kullanılmıştır.
+- **Ana sayfa:** başlık, arama kutusu, banner görseli (`Image.asset`), kategori çipleri ve öne çıkan ürünler (`GridView.builder`)
+- **Ürün listesi:** `GridView.builder` ile ürün kartları, anlık arama ve kategoriye göre filtreleme
+- **Ürün detayı:** büyük görsel (Hero animasyonu), açıklama, özellikler ve "Sepete Ekle" butonu
+- **Sepet (simülasyon):** adet artırma/azaltma, toplam tutar, "Siparişi Tamamla" (gerçek ödeme yapılmaz)
+- **Navigasyon:** `Navigator.push / pop`, isimli rotalar (Named Routes) ve sayfalar arası veri taşıma (Route Arguments)
+- **Veri:** `assets/data/products.json` dosyasından okunan JSON simülasyonu, `Product.fromJson / toJson`
+- **State:** Flutter'ın kendi `ChangeNotifier` + `InheritedNotifier` yapısıyla sepet durumu (ek paket yok)
+- **Tema:** Material 3 tabanlı basit uygulama teması (`lib/theme/app_theme.dart`)
 
-## Kullanılan Flutter Sürümü
+## Klasör yapısı
 
-- **Flutter SDK:** 3.x (Material 3 uyumlu)
-- **Dart SDK:** `>=3.2.0 <4.0.0`
-
-## Proje Klasör Yapısı
-
-```text
-mini_katalog/
-├── assets/
-│   ├── data/
-│   │   └── products.json          # Demo ürün verileri (20 ürün)
-│   └── images/
-│       ├── banner.png             # Ana sayfa banner görseli
-│       └── *.png                  # Ürün görselleri
-├── lib/
-│   ├── main.dart                  # Uygulama giriş noktası ve Named Routes
-│   ├── data/
-│   │   ├── cart_manager.dart      # ValueNotifier tabanlı sepet state yönetimi
-│   │   └── product_repository.dart # JSON asset okuma servisi
-│   ├── models/
-│   │   └── product.dart           # Product ve CartItem modelleri (fromJson/toJson)
-│   ├── screens/
-│   │   ├── discover_screen.dart   # Ana sayfa / ürün listesi
-│   │   ├── product_detail_screen.dart # Ürün detay ekranı
-│   │   └── cart_screen.dart       # Sepet ekranı (dolu / boş)
-│   └── widgets/
-│       ├── product_card.dart      # GridView ürün kartı bileşeni
-│       └── spec_box.dart          # Teknik özellik kutucuğu bileşeni
-├── test/
-│   └── widget_test.dart           # Model ve sepet birim testleri
-├── screenshots/                   # Uygulama ekran görüntüleri için klasör
-├── pubspec.yaml
-└── README.md
+```
+lib/
+├── main.dart                  # Uygulama girişi, tema ve rotalar
+├── routes.dart                # Named Routes + Route Arguments
+├── data/
+│   ├── product_repository.dart  # JSON'dan ürün okuma, arama/filtre
+│   └── cart_controller.dart     # Sepet state'i (simülasyon)
+├── models/
+│   ├── product.dart           # Ürün modeli (fromJson / toJson)
+│   └── cart_item.dart
+├── screens/
+│   ├── home_screen.dart       # Ana sayfa
+│   ├── product_list_screen.dart
+│   ├── product_detail_screen.dart
+│   └── cart_screen.dart
+├── theme/app_theme.dart
+├── utils/format.dart          # Fiyat biçimlendirme (34.999 ₺)
+└── widgets/                   # Ürün kartı, sepet butonu, arama, kategori çipleri
+assets/
+├── data/products.json         # Ürün verisi (JSON simülasyonu)
+├── images/                    # Banner ve ürün görselleri
+└── fonts/                     # Roboto yazı tipi
+screenshots/                   # Uygulama ekran görüntüleri
+test/                          # Birim testleri
+tool/screenshots/              # Ekran görüntüsü üreten test
 ```
 
-## Çalıştırma Adımları
+## Çalıştırma adımları
 
-1. Depoyu klonlayın:
+1. Flutter SDK'yı kurun ve kurulumu kontrol edin:
+   ```bash
+   flutter doctor
+   ```
+2. Projeyi indirin ve klasöre girin:
    ```bash
    git clone https://github.com/sena-5/mini_katalog.git
    cd mini_katalog
    ```
-2. Platform klasörlerini (`android/`, `ios/`, `web/`) yerel Flutter sürümünüze göre oluşturun (ilk çalıştırmada gereklidir):
-   ```bash
-   flutter create .
-   ```
-3. Bağımlılıkları hazırlayın:
+3. Bağımlılıkları yükleyin:
    ```bash
    flutter pub get
    ```
-4. Uygulamayı bağlı cihazda, emülatörde veya Chrome üzerinde çalıştırın:
+4. Bir Android emülatörü açın (Android Studio > Device Manager) ya da fiziksel cihaz bağlayın, sonra çalıştırın:
    ```bash
    flutter run
    ```
-5. Birim testlerini çalıştırmak için:
-   ```bash
-   flutter test
-   ```
+   Tarayıcıda denemek için: `flutter run -d chrome`
 
-## Kullanılan Demo Veri Kaynakları
+### Test ve kontrol
 
-Eğitim ve demo amaçlı kullanılmıştır; gerçek bir e-ticaret altyapısını temsil etmez:
-- Banner görseli: `https://wantapi.com/assets/banner.png`
-- Ürün verileri ve görselleri: `https://wantapi.com/products.php`
+```bash
+flutter analyze
+flutter test
+```
 
-## Ekran Görüntüleri
+Ekran görüntülerini yeniden üretmek için (emülatör gerekmez):
 
-Uygulama bir Flutter ortamında (Android Emulator, fiziksel cihaz veya Chrome) çalıştırıldığında alınan ekran görüntüleri `screenshots/` klasörüne eklenebilir.
+```bash
+flutter test tool/screenshots/screenshot_test.dart --update-goldens
+```
+
+## Ekran görüntüleri
+
+| Ana sayfa | Ürün listesi | Arama ve filtre | Ürün detayı |
+|---|---|---|---|
+| ![Ana sayfa](screenshots/01_ana_sayfa.png) | ![Ürün listesi](screenshots/02_urun_listesi.png) | ![Arama ve filtre](screenshots/03_arama_ve_filtre.png) | ![Ürün detayı](screenshots/04_urun_detayi.png) |
+
+| Özellikler | Sepete eklendi | Sepet | Boş sepet |
+|---|---|---|---|
+| ![Özellikler](screenshots/05_urun_detayi_ozellikler.png) | ![Sepete eklendi](screenshots/06_sepete_eklendi.png) | ![Sepet](screenshots/07_sepet.png) | ![Boş sepet](screenshots/08_bos_sepet.png) |
+
+## Veri kaynağı hakkında not
+
+Yönergede demo amaçlı `https://wantapi.com/products.php` adresi ve alternatif olarak Fake Store API / DummyJSON önerilmektedir. Bu projede uygulamanın internetsiz de çalışması için aynı yapıda bir ürün listesi `assets/data/products.json` dosyasında tutulur ve `ProductRepository` içinde kısa bir gecikmeyle okunarak API çağrısı simüle edilir. Ürünler ve görseller eğitim amaçlı hazırlanmış örneklerdir; gerçek bir e-ticaret altyapısını temsil etmez.
+
+Not: Flutter 3.47 ve sonrasında `package:flutter/material.dart` içe aktarımı analizde "deprecated" bilgisi verir. Yönerge `material.dart` kullanımını ve ekstra paket kullanmamayı istediği için bu içe aktarım korunmuş, ilgili satırlarda uyarı gizlenmiştir.

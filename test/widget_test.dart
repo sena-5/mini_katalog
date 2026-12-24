@@ -1,63 +1,64 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mini_katalog/data/cart_manager.dart';
+import 'package:mini_katalog/data/cart_controller.dart';
+import 'package:mini_katalog/data/product_repository.dart';
 import 'package:mini_katalog/models/product.dart';
+import 'package:mini_katalog/utils/format.dart';
+
+const _sample = {
+  'id': 1,
+  'name': 'Nova X Akıllı Telefon',
+  'tagline': 'Hafif gövde',
+  'category': 'Telefon',
+  'price': 34999,
+  'rating': 4.8,
+  'stock': 12,
+  'image': 'assets/images/telefon.png',
+  'description': 'Açıklama',
+  'specs': {'Ekran': '6,1 inç'},
+};
 
 void main() {
-  group('Product model', () {
-    test('fromJson and toJson round-trip preserves fields and derives asset', () {
-      final json = <String, dynamic>{
-        'id': 20,
-        'name': 'HomePod Mini',
-        'tagline': 'Color-pop.',
-        'description': 'Compact smart speaker with 360-degree audio.',
-        'price': '\$99',
-        'currency': 'USD',
-        'image': 'https://wantapi.com/assets/images/homepod_mini.png',
-        'specs': <String, dynamic>{
-          'size': '3.3 inches',
-          'audio': '360-degree',
-          'colors': '5 colors',
-        },
-      };
+  test('Product.fromJson ve toJson birbirini tamamlar', () {
+    final product = Product.fromJson(_sample);
+    expect(product.name, 'Nova X Akıllı Telefon');
+    expect(product.price, 34999.0);
+    expect(product.specs['Ekran'], '6,1 inç');
 
-      final product = Product.fromJson(json);
-
-      expect(product.id, 20);
-      expect(product.name, 'HomePod Mini');
-      expect(product.priceValue, 99.0);
-      expect(product.imageAsset, 'assets/images/homepod_mini.png');
-      expect(product.category, 'Audio');
-      expect(product.specs['size'], '3.3 inches');
-      expect(product.toJson()['name'], 'HomePod Mini');
-    });
+    final again = Product.fromJson(product.toJson());
+    expect(again.id, product.id);
+    expect(again.toJson(), product.toJson());
   });
 
-  group('CartManager', () {
-    test('adds, increments, decrements, and formats total USD price', () {
-      final cart = CartManager();
-      const sample = Product(
-        id: 1,
-        name: 'iPhone 15 Pro',
-        tagline: 'Titanium.',
-        description: 'Pro smartphone.',
-        price: '\$999',
-        currency: 'USD',
-        image: 'https://wantapi.com/assets/images/iphone.png',
-        imageAsset: 'assets/images/iphone.png',
-        specs: <String, String>{'chip': 'A17 Pro'},
-      );
+  test('Sepet ekleme, azaltma ve toplam', () {
+    final cart = CartController();
+    final product = Product.fromJson(_sample);
+    cart.add(product);
+    cart.add(product);
+    expect(cart.totalCount, 2);
+    expect(cart.totalPrice, 69998.0);
+    cart.decrease(product);
+    expect(cart.quantityOf(product), 1);
+    cart.decrease(product);
+    expect(cart.items, isEmpty);
+  });
 
-      cart.addProduct(sample);
-      cart.addProduct(sample);
-      expect(cart.totalItemCount, 2);
-      expect(CartManager.formatUsd(cart.totalPrice), '\$1,998');
-
-      cart.decrementOrRemove(sample.id);
-      expect(cart.totalItemCount, 1);
-
-      cart.decrementOrRemove(sample.id);
-      expect(cart.items, isEmpty);
-      cart.dispose();
+  test('Arama ve kategori filtresi', () {
+    final phone = Product.fromJson(_sample);
+    final speaker = Product.fromJson({
+      ..._sample,
+      'id': 2,
+      'name': 'Nova Home Mini',
+      'category': 'Ses',
     });
+    final list = [phone, speaker];
+    expect(ProductRepository.filter(list, query: 'mini'), [speaker]);
+    expect(ProductRepository.filter(list, category: 'Telefon'), [phone]);
+    expect(ProductRepository.filter(list), list);
+  });
+
+  test('Fiyat biçimi', () {
+    expect(formatPrice(34999), '34.999 ₺');
+    expect(formatPrice(999), '999 ₺');
+    expect(formatPrice(1234567), '1.234.567 ₺');
   });
 }

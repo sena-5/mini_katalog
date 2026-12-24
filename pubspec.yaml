@@ -1,11 +1,12 @@
 name: mini_katalog
-description: "Flutter Günlük Eğitim kapsaminda gelistirilen Mini Katalog Uygulamasi."
+description: "Flutter Mini Katalog Uygulamasi - egitim projesi"
 publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  sdk: '>=3.2.0 <4.0.0'
+  sdk: ^3.14.4
 
+# Yönerge gereği ekstra paket kullanılmıyor; yalnızca Flutter SDK (material.dart).
 dependencies:
   flutter:
     sdk: flutter
@@ -13,10 +14,22 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  flutter_lints: ^6.0.0
 
 flutter:
   uses-material-design: true
 
   assets:
-    - assets/data/products.json
+    - assets/data/
     - assets/images/
+
+  fonts:
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/Roboto-Regular.ttf
+        - asset: assets/fonts/Roboto-Italic.ttf
+          style: italic
+        - asset: assets/fonts/Roboto-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Roboto-Bold.ttf
+          weight: 700
